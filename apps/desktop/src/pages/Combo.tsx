@@ -145,7 +145,7 @@ function GoalBanner(props: {
     const reached = hands.filter((h) => h.goal === true);
     const impossible = hands.filter((h) => h.goal === false).length;
     const share = reached.reduce((t, h) => t + h.weight, 0) / total;
-    title = running ? `Cerco ${wanted} in ogni mano…` : `${wanted}: raggiunto da ${reached.length} mani su ${hands.length}`;
+    title = running ? `Cerco ${wanted} in ogni mano…` : `${wanted}: raggiunto da ${reached.length} ${reached.length === 1 ? "mano" : "mani"} su ${hands.length}`;
     text = running
       ? "Ogni mano viene giocata a turno; l'esito compare accanto a ciascuna."
       : `Circa il ${Math.round(share * 100)}% delle mani con la carta ci arriva (pesato per quanto sono probabili). ${impossible} impossibili, ${hands.length - reached.length - impossible} non decise nel tempo dato.`;
@@ -898,7 +898,7 @@ export function Combo({ artReady, onGoForge }: { artReady: boolean; onGoForge: (
                           : run.metaLoading
                             ? "confronto con il meta in corso…"
                             : measured
-                            ? `punteggio misurato con il turno di prova${cheapCount ? `; altre ${cheapCount} valutate in breve, in fondo` : ""}`
+                            ? `punteggio misurato con il turno di prova${cheapCount ? `; ${cheapCount === 1 ? "un'altra valutata" : `altre ${cheapCount} valutate`} in breve, in fondo` : ""}`
                             : "stima provvisoria"}
                     </span>
                   </div>

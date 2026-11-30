@@ -24,6 +24,8 @@ const METRICS: { key: keyof HandStats; name: string; def: string; count?: boolea
   { key: "garnet", name: "Brick in mano", def: "Almeno una carta segnata come Brick." },
 ];
 
+const STARTER_KPIS = new Set<keyof HandStats>(["starter", "ideal", "brick"]);
+
 const DIST_LABELS = ["0", "1", "2", "3", "4", "5+"];
 
 /** Panoramica: the deck's main odds at a glance. */
@@ -58,15 +60,15 @@ export function OverviewTab({ overview: o, hand, roles, getCard, onExploreCombo 
         {kpis.map((k) => {
           const v = cur[k.key] as number;
           const def = METRICS.find((m) => m.key === k.key)?.def;
+          // Without Starters these read 0% or 100% by definition, which alarms more than it tells.
+          const blank = noStarters && STARTER_KPIS.has(k.key);
           return (
             <div key={k.key} className="lab-card flex items-center gap-3 px-4 py-3 anim-rise" title={def}>
-              <FlaskMeter value={v} tone={k.warn ? "var(--role-handtrap)" : "var(--sec)"} />
+              <FlaskMeter value={blank ? 0 : v} tone={k.warn ? "var(--role-handtrap)" : "var(--sec)"} />
               <div className="min-w-0">
-                <p className="text-2xl leading-tight font-semibold">{pct(v)}</p>
+                <p className="text-2xl leading-tight font-semibold">{blank ? "—" : pct(v)}</p>
                 <p className="text-xs leading-tight text-muted">{k.label}</p>
-                <p className="text-[11px] text-faint">
-                  {otherLabel} {pct(other[k.key] as number)}
-                </p>
+                <p className="text-[11px] text-faint">{blank ? "servono gli Starter" : `${otherLabel} ${pct(other[k.key] as number)}`}</p>
               </div>
             </div>
           );

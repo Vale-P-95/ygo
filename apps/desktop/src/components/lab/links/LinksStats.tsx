@@ -114,7 +114,7 @@ export function LinksStats({ cards, links, getCard, selectedCode, onSelectCard }
           <span className="font-semibold text-text flex items-center gap-1.5">
             <span className="text-[var(--df-muted)]">🔒</span> Carte isolate
           </span>
-          <span className="text-[10px] text-muted">{isolated.length} carte del Main</span>
+          <span className="text-[10px] text-muted">{isolated.length} {isolated.length === 1 ? "carta" : "carte"} del Main</span>
         </div>
         <div className="flex flex-wrap gap-1 mt-0.5">
           {isolated.slice(0, 4).map((c) => {

@@ -108,15 +108,24 @@ async function main() {
 
       for (const theme of THEMES) {
         console.log(`  Tema: ${theme}`);
+        // The theme goes through the app's own settings, so Settings shows the theme being captured.
         await page.evaluate((t) => {
-          document.documentElement.setAttribute("data-theme", t);
           try {
-            localStorage.setItem("df_theme", t);
+            const saved = JSON.parse(localStorage.getItem("duelforge.settings") || "{}");
+            localStorage.setItem("duelforge.settings", JSON.stringify({ ...saved, theme: t }));
             localStorage.setItem("duelforge.lastDeck", "2");
           } catch {
             // ignore
           }
         }, theme);
+        await page.reload({ waitUntil: "networkidle" });
+        if ((await dismissModal.count()) > 0) {
+          try {
+            await dismissModal.first().click({ timeout: 1000 });
+          } catch {
+            // ignore if already gone
+          }
+        }
 
         await page.waitForTimeout(300);
 
