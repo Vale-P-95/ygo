@@ -41,6 +41,120 @@ pub struct MatchEntry {
     pub tags: Vec<String>,
     #[serde(default)]
     pub notes: String,
+    /// How the match got into the log: "manual" (typed or imported) or
+    /// "auto" (recognised from the game window).
+    #[serde(default = "manual")]
+    pub source: String,
+    /// Your opening hand in game 1, one id per copy; empty when not recorded.
+    #[serde(default)]
+    pub opening_hand: Vec<u32>,
+}
+
+fn manual() -> String {
+    "manual".into()
+}
+
+/// Who did something in a match.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Side {
+    Me,
+    Opp,
+}
+
+/// What happened to a card.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum EventKind {
+    /// Drawn (only your own cards can be seen drawn).
+    Draw,
+    Activate,
+    Summon,
+    /// Set face-down.
+    Set,
+}
+
+/// One thing that happened in a match, in the order it was seen.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MatchEvent {
+    /// Game of the match, from 1.
+    #[serde(default = "first_game")]
+    pub game: u32,
+    /// Turn of the game, from 1.
+    pub turn: u32,
+    pub side: Side,
+    pub card: u32,
+    pub kind: EventKind,
+    /// Index (in the match's events) of the event this one responds to in a chain.
+    #[serde(default)]
+    pub chain_to: Option<u32>,
+    /// How sure the recognition was, 0 to 1; 1 for events typed by hand.
+    #[serde(default = "certain")]
+    pub confidence: f64,
+}
+
+fn first_game() -> u32 {
+    1
+}
+
+fn certain() -> f64 {
+    1.0
+}
+
+impl Side {
+    fn as_str(self) -> &'static str {
+        match self {
+            Side::Me => "me",
+            Side::Opp => "opp",
+        }
+    }
+
+    fn parse(s: &str) -> Self {
+        if s == "opp" {
+            Side::Opp
+        } else {
+            Side::Me
+        }
+    }
+}
+
+impl EventKind {
+    fn as_str(self) -> &'static str {
+        match self {
+            EventKind::Draw => "draw",
+            EventKind::Activate => "activate",
+            EventKind::Summon => "summon",
+            EventKind::Set => "set",
+        }
+    }
+
+    fn parse(s: &str) -> Option<Self> {
+        Some(match s {
+            "draw" => EventKind::Draw,
+            "activate" => EventKind::Activate,
+            "summon" => EventKind::Summon,
+            "set" => EventKind::Set,
+            _ => return None,
+        })
+    }
+}
+
+/// Checks that the events of a match can be stored: turns from 1, chains to an earlier event.
+fn check_events(events: &[MatchEvent]) -> Result<(), Error> {
+    for (i, e) in events.iter().enumerate() {
+        let bad = |why: &str| Err(Error::Data(format!("evento {}: {why}", i + 1)));
+        if e.game == 0 || e.turn == 0 {
+            return bad("game e turno partono da 1");
+        }
+        if e.chain_to.is_some_and(|c| c as usize >= i) {
+            return bad("risponde a un evento che non viene prima");
+        }
+        if !(0.0..=1.0).contains(&e.confidence) {
+            return bad("confidenza fuori da 0-1");
+        }
+    }
+    Ok(())
 }
 
 /// The cards a match was played with.
@@ -191,7 +305,13 @@ fn normalized(entry: &MatchEntry) -> Result<MatchEntry, Error> {
             tags.push(t.to_owned());
         }
     }
+    let source = match entry.source.trim() {
+        "" | "manual" => "manual",
+        "auto" => "auto",
+        s => return Err(Error::Data(format!("origine non valida: «{s}»"))),
+    };
     Ok(MatchEntry {
+        source: source.to_owned(),
         games,
         result: result.to_string(),
         opponent: entry.opponent.trim().to_owned(),
@@ -202,7 +322,7 @@ fn normalized(entry: &MatchEntry) -> Result<MatchEntry, Error> {
     })
 }
 
-const COLUMNS: &str = "id, deck_id, deck_name, deck_hash, played_at, opponent, first, games, result, tags, notes";
+const COLUMNS: &str = "id, deck_id, deck_name, deck_hash, played_at, opponent, first, games, result, tags, notes, source, opening_hand";
 
 fn row(r: &rusqlite::Row) -> rusqlite::Result<MatchEntry> {
     Ok(MatchEntry {
@@ -217,7 +337,26 @@ fn row(r: &rusqlite::Row) -> rusqlite::Result<MatchEntry> {
         result: r.get(8)?,
         tags: serde_json::from_str(&r.get::<_, String>(9)?).unwrap_or_default(),
         notes: r.get(10)?,
+        source: r.get(11)?,
+        opening_hand: serde_json::from_str(&r.get::<_, String>(12)?).unwrap_or_default(),
     })
+}
+
+fn event_row(r: &rusqlite::Row) -> rusqlite::Result<(i64, MatchEvent)> {
+    let kind: String = r.get(5)?;
+    Ok((
+        r.get(0)?,
+        MatchEvent {
+            game: r.get(1)?,
+            turn: r.get(2)?,
+            side: Side::parse(&r.get::<_, String>(3)?),
+            card: r.get(4)?,
+            // Kinds are written by this code only; an unknown one is a newer version's.
+            kind: EventKind::parse(&kind).unwrap_or(EventKind::Activate),
+            chain_to: r.get(6)?,
+            confidence: r.get(7)?,
+        },
+    ))
 }
 
 impl UserStore {
@@ -226,7 +365,39 @@ impl UserStore {
         let deck_id = entry.deck_id.ok_or_else(|| Error::Data("scegli il deck della partita".into()))?;
         let deck = self.get(deck_id)?.ok_or_else(|| Error::Data(format!("il deck {deck_id} non esiste più")))?;
         let list = DeckList::of(&deck);
-        self.insert_match(&MatchEntry { deck_name: deck.name, version: list.version(), ..entry.clone() }, Some(&list))
+        self.insert_match(&MatchEntry { deck_name: deck.name, version: list.version(), ..entry.clone() }, Some(&list), &[])
+    }
+
+    /// Logs a match with what happened in it, in the order it happened
+    /// (the recognition of the game window logs matches this way).
+    pub fn log_match_with_events(&self, entry: &MatchEntry, events: &[MatchEvent]) -> Result<MatchEntry, Error> {
+        check_events(events)?;
+        let deck_id = entry.deck_id.ok_or_else(|| Error::Data("scegli il deck della partita".into()))?;
+        let deck = self.get(deck_id)?.ok_or_else(|| Error::Data(format!("il deck {deck_id} non esiste più")))?;
+        let list = DeckList::of(&deck);
+        self.insert_match(&MatchEntry { deck_name: deck.name, version: list.version(), ..entry.clone() }, Some(&list), events)
+    }
+
+    /// The events of a match, in order.
+    pub fn match_events(&self, match_id: i64) -> Result<Vec<MatchEvent>, Error> {
+        Ok(self.events_where("match_id = ?1", match_id)?.into_values().next().unwrap_or_default())
+    }
+
+    /// The events of every match of a deck (or of every deck) that has some, by match id.
+    pub fn match_events_by_deck(&self, deck_id: Option<i64>) -> Result<BTreeMap<i64, Vec<MatchEvent>>, Error> {
+        self.events_where("match_id IN (SELECT id FROM matches WHERE ?1 IS NULL OR deck_id = ?1)", deck_id)
+    }
+
+    fn events_where(&self, filter: &str, arg: impl rusqlite::ToSql) -> Result<BTreeMap<i64, Vec<MatchEvent>>, Error> {
+        let mut stmt = self.conn.prepare(&format!(
+            "SELECT match_id, game, turn, side, card, kind, chain_to, confidence FROM match_events WHERE {filter} ORDER BY match_id, seq"
+        ))?;
+        let mut out = BTreeMap::<i64, Vec<MatchEvent>>::new();
+        for row in stmt.query_map([arg], event_row)? {
+            let (id, e) = row?;
+            out.entry(id).or_default().push(e);
+        }
+        Ok(out)
     }
 
     /// Adds matches read from a CSV file to a deck. Matches without a
@@ -241,17 +412,20 @@ impl UserStore {
             self.insert_match(
                 &MatchEntry { id: None, deck_id: Some(deck_id), deck_name: deck.name.clone(), version, ..e.clone() },
                 snapshot,
+                &[],
             )?;
         }
         Ok(entries.len())
     }
 
-    fn insert_match(&self, entry: &MatchEntry, list: Option<&DeckList>) -> Result<MatchEntry, Error> {
+    fn insert_match(&self, entry: &MatchEntry, list: Option<&DeckList>, events: &[MatchEvent]) -> Result<MatchEntry, Error> {
         let e = normalized(entry)?;
         let snapshot = list.map(serde_json::to_string).transpose()?.unwrap_or_else(|| "{}".into());
-        self.conn.execute(
-            "INSERT INTO matches (deck_id, deck_name, deck_hash, deck_snapshot, played_at, opponent, first, games, result, tags, notes)
-             VALUES (?1, ?2, ?3, ?4, COALESCE(NULLIF(?5, ''), strftime('%Y-%m-%d %H:%M', 'now', 'localtime')), ?6, ?7, ?8, ?9, ?10, ?11)",
+        // The match and its events go in together or not at all.
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "INSERT INTO matches (deck_id, deck_name, deck_hash, deck_snapshot, played_at, opponent, first, games, result, tags, notes, source, opening_hand)
+             VALUES (?1, ?2, ?3, ?4, COALESCE(NULLIF(?5, ''), strftime('%Y-%m-%d %H:%M', 'now', 'localtime')), ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
             params![
                 e.deck_id,
                 e.deck_name,
@@ -263,10 +437,20 @@ impl UserStore {
                 e.games,
                 e.result,
                 serde_json::to_string(&e.tags)?,
-                e.notes
+                e.notes,
+                e.source,
+                serde_json::to_string(&e.opening_hand)?
             ],
         )?;
-        self.get_match(self.conn.last_insert_rowid())
+        let id = tx.last_insert_rowid();
+        for (seq, ev) in events.iter().enumerate() {
+            tx.execute(
+                "INSERT INTO match_events (match_id, seq, game, turn, side, card, kind, chain_to, confidence) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                params![id, seq as i64, ev.game, ev.turn, ev.side.as_str(), ev.card, ev.kind.as_str(), ev.chain_to, ev.confidence],
+            )?;
+        }
+        tx.commit()?;
+        self.get_match(id)
     }
 
     /// Changes what was recorded about a match; the deck and its version stay.
@@ -288,7 +472,10 @@ impl UserStore {
     }
 
     pub fn delete_match(&self, id: i64) -> Result<(), Error> {
-        self.conn.execute("DELETE FROM matches WHERE id = ?", [id])?;
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute("DELETE FROM match_events WHERE match_id = ?", [id])?;
+        tx.execute("DELETE FROM matches WHERE id = ?", [id])?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -601,5 +788,78 @@ mod tests {
         assert_eq!(versions[1].1.main, [5], "matches without a version get the current list");
         assert!(matches_from_csv("data;avversario\n2026-10-03;Yubel\n").is_err());
         assert!(matches_from_csv("risultato\nboh\n").unwrap_err().to_string().contains("riga 2"));
+    }
+
+    #[test]
+    fn events_are_kept_in_order_and_go_with_their_match() {
+        let store = UserStore::open_in_memory().unwrap();
+        let id = store.save(&Deck { name: "Invoked".into(), main: vec![1, 2, 2], ..Default::default() }).unwrap().id.unwrap();
+        let ev = |turn, side, card, kind, chain_to| MatchEvent { game: 1, turn, side, card, kind, chain_to, confidence: 0.9 };
+        let events = [
+            ev(1, Side::Me, 1, EventKind::Activate, None),
+            ev(1, Side::Opp, 77, EventKind::Activate, Some(0)),
+            ev(2, Side::Me, 2, EventKind::Draw, None),
+        ];
+        let m = store
+            .log_match_with_events(
+                &MatchEntry { source: "auto".into(), opening_hand: vec![1, 2, 2, 5, 6], ..entry(id, "Yubel", true, "L") },
+                &events,
+            )
+            .unwrap();
+        assert_eq!((m.source.as_str(), m.opening_hand.as_slice()), ("auto", &[1, 2, 2, 5, 6][..]));
+        assert_eq!(store.match_events(m.id.unwrap()).unwrap(), events);
+        let typed = store.log_match(&entry(id, "Tenpai", false, "W")).unwrap();
+        assert_eq!((typed.source.as_str(), typed.opening_hand.len()), ("manual", 0));
+        let by_match = store.match_events_by_deck(Some(id)).unwrap();
+        assert_eq!(by_match.keys().copied().collect::<Vec<_>>(), [m.id.unwrap()], "matches without events are not listed");
+        assert!(store.match_events_by_deck(Some(999)).unwrap().is_empty());
+
+        // An edit keeps the events, the origin and the hand.
+        let edited = store.update_match(&MatchEntry { opponent: "Branded".into(), ..m.clone() }).unwrap();
+        assert_eq!((edited.source.as_str(), edited.opening_hand.len()), ("auto", 5));
+        assert_eq!(store.match_events(m.id.unwrap()).unwrap().len(), 3);
+
+        let bad = [ev(1, Side::Opp, 77, EventKind::Activate, Some(0))];
+        assert!(store.log_match_with_events(&entry(id, "x", true, "W"), &bad).is_err(), "a chain needs an earlier event");
+        assert!(store.log_match(&MatchEntry { source: "boh".into(), ..entry(id, "x", true, "W") }).is_err());
+        assert_eq!(store.matches(Some(id)).unwrap().len(), 2, "a refused match leaves nothing behind");
+
+        store.delete_match(m.id.unwrap()).unwrap();
+        assert!(store.match_events(m.id.unwrap()).unwrap().is_empty());
+    }
+
+    #[test]
+    fn logs_from_before_events_open_without_losses() {
+        let dir = std::env::temp_dir().join(format!("duelforge-matchlog-{}", std::process::id()));
+        let path = dir.join("user.db");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        {
+            // The match log as it was before events: no origin, no hand, no event table.
+            let conn = rusqlite::Connection::open(&path).unwrap();
+            conn.execute_batch(
+                "CREATE TABLE matches (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, deck_id INTEGER, deck_name TEXT NOT NULL, deck_hash TEXT NOT NULL,
+                    deck_snapshot TEXT NOT NULL DEFAULT '{}', played_at TEXT NOT NULL, opponent TEXT NOT NULL DEFAULT '',
+                    first INTEGER, games TEXT NOT NULL DEFAULT '', result TEXT NOT NULL, tags TEXT NOT NULL DEFAULT '[]',
+                    notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now')));
+                 INSERT INTO matches (deck_id, deck_name, deck_hash, played_at, opponent, first, games, result, tags, notes)
+                 VALUES (1, 'Invoked', 'abcd1234', '2026-10-01 20:00', 'Yubel', 1, 'WLW', 'W', '[\"bo3\"]', 'nota');",
+            )
+            .unwrap();
+        }
+        let store = UserStore::open(&path).unwrap();
+        let old = &store.matches(None).unwrap()[0];
+        assert_eq!(
+            (old.deck_name.as_str(), old.version.as_str(), old.opponent.as_str(), old.games.as_str(), old.notes.as_str()),
+            ("Invoked", "abcd1234", "Yubel", "WLW", "nota")
+        );
+        assert_eq!(
+            (old.first, old.tags.as_slice(), old.source.as_str(), old.opening_hand.len()),
+            (Some(true), &["bo3".to_owned()][..], "manual", 0)
+        );
+        assert!(store.match_events(old.id.unwrap()).unwrap().is_empty());
+        drop(store);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

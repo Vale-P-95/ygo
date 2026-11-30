@@ -49,9 +49,24 @@ CREATE TABLE IF NOT EXISTS matches (
     result TEXT NOT NULL,  -- W, L or D
     tags TEXT NOT NULL DEFAULT '[]',
     notes TEXT NOT NULL DEFAULT '',
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    source TEXT NOT NULL DEFAULT 'manual',  -- manual or auto (recognised from the game window)
+    opening_hand TEXT NOT NULL DEFAULT '[]'  -- JSON: ids of your opening hand, one per copy
 );
 CREATE INDEX IF NOT EXISTS matches_by_deck ON matches (deck_id, played_at);
+-- What happened in a match, in the order it was seen.
+CREATE TABLE IF NOT EXISTS match_events (
+    match_id INTEGER NOT NULL,
+    seq INTEGER NOT NULL,  -- order in the match
+    game INTEGER NOT NULL DEFAULT 1,
+    turn INTEGER NOT NULL,
+    side TEXT NOT NULL,  -- me or opp
+    card INTEGER NOT NULL,
+    kind TEXT NOT NULL,  -- draw, activate, summon, set
+    chain_to INTEGER,  -- seq of the event this one responds to in a chain
+    confidence REAL NOT NULL DEFAULT 1,
+    PRIMARY KEY (match_id, seq)
+);
 CREATE TABLE IF NOT EXISTS saved_searches (
     name TEXT PRIMARY KEY,
     query TEXT NOT NULL,
@@ -119,11 +134,18 @@ pub struct UserStore {
 pub(crate) fn migrate(conn: &Connection) -> Result<(), Error> {
     conn.execute_batch(SCHEMA)?;
     // Columns added after the first release, with their defaults.
-    for (column, default) in [("maybe", "'[]'"), ("roles", "'{}'"), ("deck_box", "'{}'")] {
+    for (table, column, default) in [
+        ("decks", "maybe", "'[]'"),
+        ("decks", "roles", "'{}'"),
+        ("decks", "deck_box", "'{}'"),
+        ("matches", "source", "'manual'"),
+        ("matches", "opening_hand", "'[]'"),
+    ] {
         let present: bool =
-            conn.query_row("SELECT COUNT(*) FROM pragma_table_info('decks') WHERE name = ?", [column], |r| r.get::<_, i64>(0))? > 0;
+            conn.query_row(&format!("SELECT COUNT(*) FROM pragma_table_info('{table}') WHERE name = ?"), [column], |r| r.get::<_, i64>(0))?
+                > 0;
         if !present {
-            conn.execute_batch(&format!("ALTER TABLE decks ADD COLUMN {column} TEXT NOT NULL DEFAULT {default}"))?;
+            conn.execute_batch(&format!("ALTER TABLE {table} ADD COLUMN {column} TEXT NOT NULL DEFAULT {default}"))?;
         }
     }
     // Dates imported from CSV were once kept as typed (31/12/2026), and the

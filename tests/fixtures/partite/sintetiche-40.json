@@ -1,0 +1,1368 @@
+{
+ "description": "40 partite sintetiche con effetti noti: vedi genera.py",
+ "main": [
+  1001,
+  1001,
+  1001,
+  1002,
+  1002,
+  1002,
+  1003,
+  1003,
+  1003,
+  3001,
+  3002,
+  3003,
+  3004,
+  3005,
+  3006,
+  3007,
+  3008,
+  3009,
+  3010,
+  3011,
+  3012,
+  3013,
+  3014,
+  3015,
+  3016,
+  3017,
+  3018,
+  3019,
+  3020,
+  3021,
+  3022,
+  3023,
+  3024,
+  3025,
+  3026,
+  3027,
+  3028,
+  3029,
+  3030,
+  3031
+ ],
+ "extra": [],
+ "starters": [
+  1001,
+  1002
+ ],
+ "matches": [
+  {
+   "playedAt": "2026-11-01 20:00",
+   "opponent": "A",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3001,
+    3002,
+    3003,
+    3004
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3001,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-01 21:00",
+   "opponent": "A",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3006,
+    3007,
+    3008,
+    3009
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3006,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-02 20:00",
+   "opponent": "A",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3011,
+    3012,
+    3013,
+    3014
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3011,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-02 21:00",
+   "opponent": "B",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3016,
+    3017,
+    3018,
+    3019
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3016,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-03 20:00",
+   "opponent": "B",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3021,
+    3022,
+    3023,
+    3024
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3021,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-03 21:00",
+   "opponent": "B",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3026,
+    3027,
+    3028,
+    3029
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3026,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-04 20:00",
+   "opponent": "C",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1003,
+    1001,
+    3031,
+    3001,
+    3002
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1001,
+     "kind": "summon"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3031,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-04 21:00",
+   "opponent": "C",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1003,
+    1001,
+    3005,
+    3006,
+    3007
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1001,
+     "kind": "summon"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3005,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-05 20:00",
+   "opponent": "C",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1003,
+    3010,
+    3011,
+    3012,
+    3013
+   ],
+   "events": [
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3010,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-05 21:00",
+   "opponent": "D",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    3015,
+    3016,
+    3017,
+    3018,
+    3019
+   ],
+   "events": [
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3015,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-06 20:00",
+   "opponent": "D",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    3020,
+    3021,
+    3022,
+    3023,
+    3024
+   ],
+   "events": [
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3020,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-06 21:00",
+   "opponent": "D",
+   "first": true,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    3025,
+    3026,
+    3027,
+    3028,
+    3029
+   ],
+   "events": [
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3025,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-07 20:00",
+   "opponent": "A",
+   "first": true,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3030,
+    3031,
+    3001,
+    3002
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4001,
+     "kind": "activate",
+     "chainTo": 0
+    },
+    {
+     "turn": 5,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-07 21:00",
+   "opponent": "A",
+   "first": true,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3004,
+    3005,
+    3006,
+    3007
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4001,
+     "kind": "activate",
+     "chainTo": 0
+    },
+    {
+     "turn": 5,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-08 20:00",
+   "opponent": "B",
+   "first": true,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1003,
+    1001,
+    3009,
+    3010,
+    3011
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1001,
+     "kind": "summon"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-08 21:00",
+   "opponent": "B",
+   "first": true,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1003,
+    1001,
+    3014,
+    3015,
+    3016
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "me",
+     "card": 1001,
+     "kind": "summon"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-09 20:00",
+   "opponent": "C",
+   "first": true,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    3019,
+    3020,
+    3021,
+    3022,
+    3023
+   ],
+   "events": [
+    {
+     "turn": 5,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-09 21:00",
+   "opponent": "C",
+   "first": true,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    3024,
+    3025,
+    3026,
+    3027,
+    3028
+   ],
+   "events": [
+    {
+     "turn": 5,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-10 20:00",
+   "opponent": "D",
+   "first": true,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    3029,
+    3030,
+    3031,
+    3001,
+    3002
+   ],
+   "events": [
+    {
+     "turn": 5,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-10 21:00",
+   "opponent": "D",
+   "first": true,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    3003,
+    3004,
+    3005,
+    3006,
+    3007
+   ],
+   "events": [
+    {
+     "turn": 5,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-11 20:00",
+   "opponent": "A",
+   "first": false,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3008,
+    3009,
+    3010,
+    3011
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3008,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-11 21:00",
+   "opponent": "A",
+   "first": false,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3013,
+    3014,
+    3015,
+    3016
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3013,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-12 20:00",
+   "opponent": "B",
+   "first": false,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3018,
+    3019,
+    3020,
+    3021
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3018,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-12 21:00",
+   "opponent": "B",
+   "first": false,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3023,
+    3024,
+    3025,
+    3026
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3023,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-13 20:00",
+   "opponent": "C",
+   "first": false,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1003,
+    1001,
+    3028,
+    3029,
+    3030
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1001,
+     "kind": "summon"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3028,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-13 21:00",
+   "opponent": "C",
+   "first": false,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    1003,
+    1001,
+    3002,
+    3003,
+    3004
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1001,
+     "kind": "summon"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3002,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-14 20:00",
+   "opponent": "D",
+   "first": false,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    3007,
+    3008,
+    3009,
+    3010,
+    3011
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3007,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-14 21:00",
+   "opponent": "D",
+   "first": false,
+   "games": "W",
+   "result": "W",
+   "source": "auto",
+   "openingHand": [
+    3012,
+    3013,
+    3014,
+    3015,
+    3016
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 3,
+     "side": "me",
+     "card": 3012,
+     "kind": "set"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-15 20:00",
+   "opponent": "A",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3017,
+    3018,
+    3019,
+    3020
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "opp",
+     "card": 4001,
+     "kind": "activate",
+     "chainTo": 1
+    },
+    {
+     "turn": 4,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-15 21:00",
+   "opponent": "A",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3022,
+    3023,
+    3024,
+    3025
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "opp",
+     "card": 4001,
+     "kind": "activate",
+     "chainTo": 1
+    },
+    {
+     "turn": 4,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-16 20:00",
+   "opponent": "A",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3027,
+    3028,
+    3029,
+    3030
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "opp",
+     "card": 4001,
+     "kind": "activate",
+     "chainTo": 1
+    },
+    {
+     "turn": 4,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-16 21:00",
+   "opponent": "B",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1002,
+    3001,
+    3002,
+    3003,
+    3004
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "opp",
+     "card": 4001,
+     "kind": "activate",
+     "chainTo": 1
+    },
+    {
+     "turn": 4,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-17 20:00",
+   "opponent": "B",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1003,
+    1001,
+    3006,
+    3007,
+    3008
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1001,
+     "kind": "summon"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-17 21:00",
+   "opponent": "B",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1003,
+    1001,
+    3011,
+    3012,
+    3013
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 2,
+     "side": "me",
+     "card": 1001,
+     "kind": "summon"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-18 20:00",
+   "opponent": "C",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    1003,
+    3016,
+    3017,
+    3018,
+    3019
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-18 21:00",
+   "opponent": "C",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    3021,
+    3022,
+    3023,
+    3024,
+    3025
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 4,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-19 20:00",
+   "opponent": "C",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    3026,
+    3027,
+    3028,
+    3029,
+    3030
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 4,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-19 21:00",
+   "opponent": "D",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    3031,
+    3001,
+    3002,
+    3003,
+    3004
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 4,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-20 20:00",
+   "opponent": "D",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    3005,
+    3006,
+    3007,
+    3008,
+    3009
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 4,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  },
+  {
+   "playedAt": "2026-11-20 21:00",
+   "opponent": "D",
+   "first": false,
+   "games": "L",
+   "result": "L",
+   "source": "auto",
+   "openingHand": [
+    3010,
+    3011,
+    3012,
+    3013,
+    3014
+   ],
+   "events": [
+    {
+     "turn": 1,
+     "side": "opp",
+     "card": 4002,
+     "kind": "activate"
+    },
+    {
+     "turn": 4,
+     "side": "me",
+     "card": 1003,
+     "kind": "draw"
+    },
+    {
+     "turn": 5,
+     "side": "opp",
+     "card": 4003,
+     "kind": "summon"
+    }
+   ]
+  }
+ ]
+}

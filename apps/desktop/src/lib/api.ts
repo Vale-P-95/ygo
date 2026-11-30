@@ -369,6 +369,102 @@ export interface MatchEntry {
   result?: string;
   tags: string[];
   notes: string;
+  /** "manual" (typed or imported) or "auto" (recognised from the game window); "manual" when missing. */
+  source?: "manual" | "auto";
+  /** Your opening hand in game 1, one id per copy; empty when not recorded. */
+  openingHand?: number[];
+}
+/** One thing that happened in a match, in the order it was seen (mirrors `matchlog::MatchEvent`). */
+export interface MatchEvent {
+  /** Game of the match, from 1. */
+  game: number;
+  /** Turn of the game, from 1. */
+  turn: number;
+  side: "me" | "opp";
+  card: number;
+  kind: "draw" | "activate" | "summon" | "set";
+  /** Index of the event this one responds to in a chain. */
+  chainTo: number | null;
+  /** 0 to 1; 1 for events typed by hand. */
+  confidence: number;
+}
+/** `count` out of `of`, with a 95% Wilson interval. */
+export interface Share {
+  count: number;
+  of: number;
+  p: number;
+  lo: number;
+  hi: number;
+}
+/** How many times, by id (a card, or a turn). */
+export interface Tally {
+  id: number;
+  count: number;
+}
+/** A1 within one turn order. */
+export interface OpeningStratum {
+  first: boolean;
+  with: WinRecord;
+  without: WinRecord;
+  /** Win rates pulled toward the deck's in this turn order. */
+  withP: number;
+  withoutP: number;
+  gap: number;
+  enough: boolean;
+}
+/** A1: win rate with the card in the opening hand minus without it (`docs/plans/partite-master-duel.md` §9). */
+export interface OpeningImpact {
+  strata: OpeningStratum[];
+  gap: number;
+  /** 80% credible interval. */
+  lo: number;
+  hi: number;
+  pNegative: number;
+  /** The two turn orders point opposite ways: show them apart. */
+  opposite: boolean;
+  enough: boolean;
+}
+export interface CardStats {
+  card: number;
+  copies: number;
+  seen: Share;
+  played: Share;
+  opening: Share;
+  /** Seen and never played, of the matches where it was seen. */
+  dead: Share;
+  seenRecord: WinRecord;
+  unseenRecord: WinRecord;
+  /** Seen minus not seen: biased toward cards of long games, show it only next to A1. */
+  rawGap: { d: number; lo: number; hi: number } | null;
+  uses: number;
+  interrupted: Share;
+  interruptedBy: Tally[];
+  openingImpact: OpeningImpact | null;
+  enough: boolean;
+}
+export interface OpponentCard {
+  card: number;
+  appears: Share;
+  record: WinRecord;
+  responses: number;
+  /** Your cards it answered. */
+  stopped: Tally[];
+  /** Turns it answered in. */
+  turns: Tally[];
+}
+/** Per-card statistics of a deck's matches (mirrors `ygo_stats::CardReport`). */
+export interface CardReport {
+  matches: number;
+  /** Matches with events or an opening hand: the base of every per-card number. */
+  tracked: number;
+  withHand: number;
+  cards: CardStats[];
+  opponentCards: OpponentCard[];
+  /** A2: half first, half second, against the opponents of the last 30 days. */
+  standardized: { p: number; lo: number; hi: number; raw: number; mix: { name: string; share: number; matches: number }[]; enough: boolean };
+  /** A5: opening hands without a starter, seen against the exact chance; null without starters or hands. */
+  bricks: { hands: number; bricks: number; observed: number; expected: number; pValue: number; enough: boolean } | null;
+  turns: { wins: number; winsAvg: number; losses: number; lossesAvg: number };
 }
 export interface WinRecord {
   wins: number;
@@ -1228,6 +1324,8 @@ const tauriApi = {
   deleteMatch: (id: number) => invoke<void>("delete_match", { id }),
   exportMatches: (deckId: number | null, name: string) => invoke<string>("export_matches", { deckId, name }),
   importMatches: (deckId: number, text: string) => invoke<number>("import_matches", { deckId, text }),
+  matchEvents: (id: number) => invoke<MatchEvent[]>("match_events", { id }),
+  matchCardStats: (deckId: number) => invoke<CardReport>("match_card_stats", { deckId }),
   sampleSize: (p0: number, p1: number) => invoke<[number, number]>("lab_sample_size", { p0, p1 }),
   shelfDecks: () => invoke<ShelfDeck[]>("shelf_decks"),
   setDeckBox: (id: number, deckBox: DeckBox) => invoke<void>("set_deck_box", { id, deckBox }),

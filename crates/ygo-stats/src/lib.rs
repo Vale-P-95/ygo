@@ -3,6 +3,7 @@
 //! and match-log statistics. No game engine involved: cards are counted by
 //! the roles the player gives them.
 
+pub mod card_impact;
 pub mod cond;
 pub mod exact;
 pub mod matches;
@@ -12,6 +13,7 @@ pub mod prefs;
 pub mod sim;
 pub mod special;
 
+pub use card_impact::{card_report, CardMatch, CardReport};
 pub use cond::{Cond, Op, Target};
 pub use exact::{probability, CardEntry, DeckModel, ExactError};
 pub use matches::{report as match_report, sample_size, MatchInput, Report as MatchReport};
