@@ -120,3 +120,74 @@ Quando hai finito: TASKS.md aggiornato, PR aperta, fermati.
 - **Lingua del gioco e risoluzione:** si prova mercoledì con le impostazioni di Valerio. Le illustrazioni non dipendono dalla lingua, i banner sì.
 - **Campioni piccoli:** con 30 partite quasi nessuna statistica per carta è significativa. Per questo valgono gli intervalli e le scritte grigie del §2, e i suggerimenti incrociano sempre i dati del motore.
 - **Termini di Konami:** catturare lo schermo equivale a registrare un video. DuelForge non legge e non scrive nulla del gioco, non clicca e non mette sovrapposizioni.
+
+## 9. Metriche in più e come renderle oneste
+
+Proposta da discutere: estende il §2 e non lo sostituisce. Vale la regola del progetto: nessuna metrica guarda il nome di una carta.
+
+### 9.1 Quattro trappole dei numeri del §2
+| Trappola | Perché inganna | Correzione |
+|---|---|---|
+| **Durata della partita** | Più turni, più carte viste. «Win rate quando la vedi» premia le carte delle partite lunghe e punisce quelle che chiudono presto. Vale anche per «carta morta» (pescata all'ultimo turno) e per le carte avversarie (le vedi solo se l'avversario riesce a giocare). | Misura principale: **solo mano iniziale**, che il mazzo assegna a caso (è un esperimento naturale). Per le pescate: finestra fissa («entro il mio turno 2») e confronto solo tra partite arrivate a quel turno. |
+| **Primo o secondo** | Cambia il valore di quasi ogni carta, e la quota di partite da primo varia tra versioni. | Ogni scarto si calcola dentro i due strati e si unisce con Mantel-Haenszel; se i due strati hanno segno opposto si mostrano separati, mai la media. |
+| **Mix degli avversari** | Due versioni giocate contro meta diversi non sono confrontabili. | Win rate **standardizzato** (9.2, A2). |
+| **Tanti confronti** | 40 carte × 6 metriche: con soglia al 95% escono 10-12 «scoperte» false. | Restringimento verso la media del deck (Bayes empirico) e controllo delle false scoperte (Benjamini-Hochberg al 10%) sull'elenco mostrato. |
+
+### 9.2 Metriche nuove, in ordine di valore/fatica
+Affidabilità del dato dallo schermo: ●  buona, ◐ da verificare il 2/12, ○ dubbia.
+
+| # | Metrica | Definizione | Eventi che servono | Minimo per mostrarla | Metodo | Rischio di inganno |
+|---|---|---|---|---|---|---|
+| A1 | **Impatto in mano iniziale** | Win rate con la carta in mano iniziale meno win rate senza, per strato primo/secondo. Dice quanto vale rispetto alla carta media che sostituisce: è la domanda giusta per «la tolgo?». | mano iniziale, esito, primo/secondo ● | 8 partite con e 8 senza per strato; sotto, grigia | Beta-binomiale con a priori centrato sul win rate del deck (forza ≈ 10 partite); si mostra P(scarto < 0) e l'intervallo all'80% | Con 3 copie in 40 carte la vedi nel 34% delle mani: a 60 partite l'intervallo è ±25 punti. Va detto in chiaro. |
+| A2 | **Win rate standardizzato** | Win rate ricalcolato su un mix fisso: 50% primo, quote degli archetipi del meta personale degli ultimi 30 giorni. | esito, primo/secondo ●, archetipo ◐ | 30 partite, 3 archetipi con ≥ 5 | Post-stratificazione con win rate per strato ristretti (modello gerarchico: gli archetipi rari tornano verso la media) | Lo strato «sconosciuto» è fatto di partite corte (9.4): va tenuto come strato, non scartato. |
+| A3 | **Fortuna delle mani** | Forza media delle mani iniziali ricevute (punteggio del Combo Lab) contro quella attesa dal deck. Separa «ho perso perché ho pescato male» da «ho giocato o costruito male». | mano iniziale ● + `sample_hands`/`quick_score` in background, con cache per versione | 20 partite | Percentile di ogni mano nella distribuzione simulata; test di permutazione sulla media | Vale solo se il punteggio del motore predice le vittorie: lo controlla A4. |
+| A4 | **Il motore ci azzecca?** | Win rate reale per terzile di forza della mano secondo il motore. È la taratura del Combo Lab sulle partite vere. | come A3 | 60 partite | Regressione logistica esito ~ forza + primo/secondo; si mostra la pendenza con intervallo | Pendenza piatta: il motore misura il campo finale, non la partita. È un risultato utile, non un difetto da nascondere. |
+| A5 | **Brick osservati contro attesi** | Quota di mani senza starter (ruoli da `guess_roles`) contro la probabilità esatta di `ygo-stats`. | mano iniziale ● | 30 partite | Test binomiale esatto contro il valore teorico | Uno scarto forte indica più spesso un errore di riconoscimento che sfortuna: serve anche da controllo di qualità della cattura. |
+| A6 | **Linea completata** | Quota delle carte chiave della linea migliore del motore, per la mano ricevuta, che compaiono davvero tra attivazioni ed evocazioni del turno 1; e dove si ferma (passo della linea, risposta avversaria o nessuna). | mano iniziale ●, attivazioni/evocazioni mie ◐, catena ◐ | 15 partite da primo con linea trovata | Quota con intervallo di Wilson; tre esiti: completata, fermata da risposta, abbandonata | «Abbandonata» può essere una linea diversa e migliore, o un evento non riconosciuto. Si chiama «diversa dal motore», non «errore». |
+| A7 | **Composizione della mano per ruolo** | Win rate per numero di starter, di extender e di carte non-motore nella mano iniziale (0, 1, 2, 3+). Risponde a «quante handtrap reggo?» con molti più dati delle coppie. | mano iniziale ● | 10 partite per casella | Logistica con effetto monotòno ristretto, per strato primo/secondo | I ruoli sono stime del motore: un ruolo sbagliato sposta la casella. Si mostra accanto il ruolo usato. |
+| A8 | **Copie doppie** | Win rate con 2+ copie della stessa carta in mano iniziale contro 1 sola. Sostiene «da 3 a 2». | mano iniziale ● | 8 mani con doppia (raro: spesso serve l'unione di tutte le carte a 3 copie) | Prima aggregato su tutte le carte a 3 copie, poi per carta solo se il campione c'è | Per carta singola quasi mai significativo sotto le 150 partite. |
+| B1 | **Sopravvivenza per turno** | Curva: quota di partite ancora aperte a ogni turno, divisa tra chiuse da me e chiuse dall'avversario. «Perdo al turno 2-3» e «perdo alla lunga» sono debolezze diverse. | turni, esito ● | 20 partite | Kaplan-Meier a rischi concorrenti, per strato | La resa anticipata accorcia le sconfitte: il turno della resa non è il turno in cui la partita era persa. |
+| B2 | **Costo di un'interruzione** | Win rate delle partite in cui il mio turno 1 riceve 0, 1, 2+ risposte; e **gioco attraverso**: quota di turni in cui, dopo la risposta, faccio ancora ≥ 2 evocazioni. | catena ◐, evocazioni ◐ | 10 partite per casella | Scarto ristretto; confronto con la tenuta prevista da `Probe`/`exposure` | Chi risponde di più gioca deck più forti: si calcola dentro l'archetipo quando il campione c'è. |
+| B3 | **Punto di rottura** | A che passo del mio turno arriva la risposta (1ª, 2ª, 3ª attivazione) e su che ruolo cade (starter, extender, carta finale). | ordine degli eventi nel turno ◐ | 20 risposte subite | Distribuzione con intervalli simultanei | L'ordine degli eventi è il dato più fragile della cattura a 2-4 fotogrammi al secondo. |
+| B4 | **Resa delle mie handtrap** | Per le carte di ruolo reattivo: quota di mani iniziali in cui vengono attivate; e quanto si accorcia il turno avversario dopo (evocazioni avversarie successive, contro la mediana dello stesso archetipo). | mie risposte in catena ◐, evocazioni avversarie ◐ | 12 attivazioni | Differenza di mediane con bootstrap, dentro l'archetipo | Si attiva la handtrap quando il turno è già lungo: la misura «dopo» parte da un punto scelto. Indicativa, mai usata da sola per un suggerimento. |
+| B5 | **Carta morta corretta** | Carta in mano iniziale non giocata entro il mio turno 2; per i ruoli reattivi, non attivata in partite in cui l'avversario ha avuto almeno un turno. | mano iniziale ●, attivazioni ◐ | 8 mani iniziali con la carta | Quota con Wilson, confrontata con la quota media del suo ruolo | Carte posate coperte o usate come costo: se la cattura non lo vede, risultano morte a torto. |
+| C1 | **Coppie in mano iniziale** | Scarto di win rate della coppia rispetto alla somma dei due effetti singoli (interazione). | mano iniziale ● | 15 mani con la coppia: sotto le 200 partite solo 2-5 coppie ci arrivano | Logistica con interazioni fortemente ristrette, a priori centrato sulla sinergia del motore (`synergy`); FDR al 10% | È la metrica che più facilmente inventa storie. Sotto soglia non si mostra nemmeno grigia. |
+| C2 | **Gruppi di avversari** | Avversari raggruppati per profilo di interazione osservato (quante risposte nel mio turno, tipo da `effects.rs`) invece che per archetipo: 3-4 gruppi al posto di 25 archetipi. | carte avversarie ◐ | 40 partite | Raggruppamento gerarchico sulle carte viste (Jaccard), numero di gruppi fissato a priori | I gruppi cambiano aggiungendo partite: si ricalcolano solo a ogni versione, non a ogni partita. |
+| C3 | **Deriva** | Il win rate è cambiato? Media con pesi che dimezzano ogni 30 giorni, più un allarme sul cambio di livello. | esito, data ● | 40 partite | CUSUM bayesiano sul win rate standardizzato (A2), non su quello grezzo | Meta, rango e versione cambiano insieme. L'allarme dice «è cambiato qualcosa», non cosa. |
+| C4 | **Serie e stanchezza** | Win rate dopo una sconfitta e per posizione nella sessione (partite a meno di 20 minuti l'una dall'altra). | data ● | 50 partite, 10 sessioni | Test delle serie; scarto ristretto | Le serie casuali sembrano sempre significative. Si mostra solo se P > 90%. |
+| D1 | **Punti vita** | Danno per turno, rimonte, turno del sorpasso. | cifre dei punti vita ○ (il piano esclude l'OCR; servirebbero modelli delle cifre) | — | — | Rimandata: in questo gioco il campo conta più dei punti vita. |
+| D2 | **Dopo il side** | Game 1 contro game 2-3 (`matches.rs` lo fa già). | struttura al meglio di tre ○ | — | — | La classificata di Master Duel è a partita secca: serve solo per eventi e tornei. |
+
+### 9.3 Un solo modello dietro le schede
+A1, A2, A7, B2 e C1 sono viste dello stesso modello, da scrivere una volta in `card_impact.rs`:
+
+`esito ~ primo/secondo + archetipo (effetto casuale) + versione (effetto casuale) + forza della mano + carta in mano iniziale (effetto casuale)`
+
+- Logistica bayesiana con a priori stretti (deviazione 0,3-0,5 in log-odds), stimata con l'approssimazione di Laplace: niente dipendenze pesanti, millisecondi per 200 partite.
+- Gli effetti casuali danno il restringimento: una carta vista 4 volte resta vicina a zero, una vista 40 volte si muove.
+- L'a priori dell'effetto di una carta si può centrare sul valore del motore (`card_values`). Va dichiarato nella scheda, e si mostra anche la stima con a priori neutro: così «pratica e motore si confermano» resta un confronto vero e non un numero che contiene già la risposta.
+- Per ogni effetto si mostra P(effetto > 0) e l'intervallo all'80%, non una stella di significatività. Guardare i numeri dopo ogni partita non falsa una probabilità a posteriori; falsa invece un test ripetuto.
+- Sotto le 30 partite il modello non parte: restano solo i conteggi con Wilson, come oggi.
+
+### 9.4 Dati mancanti: non sono a caso
+- **Archetipo sconosciuto.** Capita quando l'avversario mostra poche carte, cioè nelle partite corte: vittorie rapide da primo, o rese. Lo strato «sconosciuto» ha un win rate suo e si mostra sempre, con la sua quota.
+- **Carte avversarie.** «Il tuo win rate quando compare» del §2 misura soprattutto «l'avversario è riuscito a giocare». Si calcola solo dentro l'archetipo e per carte viste entro il suo primo turno; le altre restano in elenco con la sola frequenza.
+- **Partite «da controllare».** Ogni scheda si calcola con e senza: se la conclusione cambia, lo dice.
+- **Lancio della moneta.** Quota di partite da primo contro il 50% (dove la scelta è dell'avversario si separa): controllo gratuito che il riconoscimento di primo/secondo non sbagli in modo sistematico.
+
+### 9.5 Suggerimenti: tre livelli dichiarati
+| Livello | Condizione | Come appare |
+|---|---|---|
+| **Confermato** | P ≥ 90% nel modello, segno uguale da primo e da secondo (o dichiarato per uno solo), motore d'accordo, regge senza le partite «da controllare» | suggerimento con il numero di partite e l'intervallo |
+| **Indizio** | P tra 75% e 90%, oppure pratica e motore in disaccordo | «da tenere d'occhio», con quante partite mancano per decidere (`compare` di `matches.rs`) |
+| **Rumore** | tutto il resto | non compare tra i suggerimenti; il numero resta visibile, grigio |
+
+- Un taglio si propone solo con il sostituto: «togli X» da solo non dice nulla, perché A1 misura X contro la carta media del deck.
+- Nell'elenco dei suggerimenti si controlla la quota attesa di falsi (10%) e la scheda la scrive: «su 5 suggerimenti, in media mezzo è un caso».
+- «Quando cambiare» del §4 usa il win rate standardizzato (A2), altrimenti premia la versione che ha incontrato gli avversari più facili.
+- Le tech sul meta personale usano quote lisciate: Dirichlet con a priori dalle quote di Master Duel Meta, forza ≈ 20 partite. Con 30 partite il meta personale è per metà rumore.
+
+### 9.6 Cosa cambia nelle fasi
+- **F1:** `match_events` tiene anche l'ordine dell'evento dentro il turno e, per la mano iniziale, il numero di copie. Senza l'ordine B3 e A6 non si possono calcolare dopo. La fixture sintetica di 40 partite va generata con un effetto noto di una carta, per controllare che A1 lo ritrovi e che il win rate grezzo «vista/non vista» sbagli.
+- **F0 (2/12):** misurare a parte l'affidabilità di tre dati: ordine degli eventi nel turno, risposte in catena, carte posate coperte. Decidono la sorte di B2-B5.
+- **Ordine consigliato:** A1, A2, A5 in F1 (solo mano iniziale ed esito, i dati più solidi); A3, A4, A6, A7 in F6 (serve il motore in background, con cache); B dopo F0; C dopo le prime 100 partite vere.
