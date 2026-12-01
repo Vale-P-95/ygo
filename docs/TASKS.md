@@ -33,9 +33,6 @@ Regole in `AGENTS.md`. Per prendere un task, spostalo in "In corso" con agente, 
 - [ ] **Anatomia degli effetti, filtri del catalogo** (thread del progetto, branch `claude/project-thread-s3j17c`, PR #181; piano `docs/plans/anatomia-effetti.md` §9-§10).
   File: `ygo-data/src/query.rs` e `effects.rs`, `apps/desktop/src-tauri/src/lib.rs` e `effect_index.rs`, `FilterPanel.tsx`, `mock.ts`, `query.ts`.
   Brief C parte 1 misurata e non tenuta (§10); la parte 2 ha il suo brief (C2) per una sessione nuova.
-- [ ] **Partite di Master Duel, F1: eventi e statistiche per carta** (thread del progetto, branch `claude/project-thread-iubdnh`, PR aperta). Piano `docs/plans/partite-master-duel.md` §7 e §9.6.
-  Fatto: `match_events`, `source` e `openingHand` nel registro (migrazione), `ygo-stats/src/card_impact.rs` (§2, A1, A2, A5), CLI `match-stats`, comandi `match_events`/`match_card_stats` (`lib.rs`, `api.ts`, `mock.ts`), fixture `tests/fixtures/partite/`.
-  Resta: pagina «Partite» (F2-F3); backend Tauri non compilato in sessione (mancano le librerie GTK), lo compila la CI.
 
 ## Da fare (in ordine di priorità)
 
