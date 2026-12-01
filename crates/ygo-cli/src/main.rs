@@ -11,6 +11,7 @@
 //!   that cannot be answered or any answer the engine rejects.
 //! - `synergy-census`: the census of the synergy plan and the reading deck.
 //! - `synergy-read`, `accepts`, `archetype`: what the pool accepts, kept in `data/synergy/`.
+//! - `match-stats`: per-card statistics of the match log.
 
 use std::collections::HashMap;
 use std::io::{BufRead, Write};
@@ -28,6 +29,7 @@ use ygo_solver::mc_run::{cheap_composite, composite, fields, STAGED_CHEAP, STAGE
 use ygo_solver::InteractionProfile;
 
 mod engine_mc;
+mod match_stats;
 mod synergy;
 
 #[derive(Parser)]
@@ -563,6 +565,22 @@ enum Cmd {
         #[arg(long)]
         fresh: bool,
     },
+    /// Per-card statistics of the match log: seen, played, dead, answered,
+    /// impact in the opening hand (A1), standardized win rate (A2), bricks (A5).
+    MatchStats {
+        /// A JSON file of matches with events (as `tests/fixtures/partite/sintetiche-40.json`).
+        #[arg(long, conflicts_with = "deck")]
+        file: Option<PathBuf>,
+        /// A deck of the app's match log, by id.
+        #[arg(long)]
+        deck: Option<i64>,
+        /// The app's `user.db` (default `<data>/user.db`).
+        #[arg(long)]
+        user_db: Option<PathBuf>,
+        /// The whole report as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// What a card's effects accept, from the readings in `data/synergy/`
     /// (read now if missing), with the rules read from them.
     Accepts {
@@ -746,6 +764,7 @@ fn main() -> Result<()> {
             synergy::ReadArgs { cards: &card, archetypes: &archetype, sample, places: &places, threads, seed, out: &out, fresh },
         ),
         Cmd::Accepts { card, seed } => synergy::accepts(&cli.data, &card, seed),
+        Cmd::MatchStats { file, deck, user_db, json } => match_stats::run(&cli.data, file.as_deref(), deck, user_db.as_deref(), json),
         Cmd::Archetype { profile } => synergy::archetype(&cli.data, &profile),
     }
 }

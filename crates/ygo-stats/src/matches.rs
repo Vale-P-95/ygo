@@ -70,7 +70,7 @@ impl Record {
     }
 }
 
-fn record(outcomes: impl IntoIterator<Item = char>) -> Record {
+pub(crate) fn record(outcomes: impl IntoIterator<Item = char>) -> Record {
     let mut r = Record::default();
     outcomes.into_iter().for_each(|o| r.add(o));
     r.finish()
@@ -374,7 +374,7 @@ pub fn beta_quantile(q: f64, a: f64, b: f64) -> f64 {
     (lo + hi) / 2.0
 }
 
-fn ln_choose(n: u32, k: u32) -> f64 {
+pub(crate) fn ln_choose(n: u32, k: u32) -> f64 {
     ln_gamma(n as f64 + 1.0) - ln_gamma(k as f64 + 1.0) - ln_gamma((n - k) as f64 + 1.0)
 }
 
@@ -391,7 +391,7 @@ pub fn fisher_exact(a: u32, b: u32, c: u32, d: u32) -> f64 {
 }
 
 /// Gamma(shape, 1) sample (Marsaglia–Tsang).
-fn gamma(rng: &mut Rng, shape: f64) -> f64 {
+pub(crate) fn gamma(rng: &mut Rng, shape: f64) -> f64 {
     let uniform = |rng: &mut Rng| ((rng.next_u64() >> 11) as f64 + 0.5) / (1u64 << 53) as f64;
     if shape < 1.0 {
         return gamma(rng, shape + 1.0) * uniform(rng).powf(1.0 / shape);

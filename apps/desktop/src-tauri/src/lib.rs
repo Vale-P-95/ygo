@@ -869,6 +869,55 @@ fn import_matches(state: State<'_, AppState>, deck_id: i64, text: String) -> Res
     state.with_user(|u| u.import_matches(deck_id, &entries))
 }
 
+/// Partite: what happened in one match, in order (empty for matches typed by hand).
+#[tauri::command(async)]
+fn match_events(state: State<'_, AppState>, id: i64) -> Result<Vec<matchlog::MatchEvent>, String> {
+    state.with_user(|u| u.match_events(id))
+}
+
+/// Partite: per-card statistics of a deck's matches (`ygo_stats::card_impact`).
+#[tauri::command(async)]
+fn match_card_stats(state: State<'_, AppState>, deck_id: i64) -> Result<ygo_stats::CardReport, String> {
+    let (deck, matches, events) = state.with_user(|u| {
+        let deck = u.get(deck_id)?.ok_or_else(|| ygo_data::Error::Data(format!("il deck {deck_id} non esiste più")))?;
+        Ok((deck, u.matches(Some(deck_id))?, u.match_events_by_deck(Some(deck_id))?))
+    })?;
+    let inputs: Vec<ygo_stats::CardMatch> =
+        matches.iter().map(|m| card_match(m, m.id.and_then(|id| events.get(&id)).map_or(&[][..], |e| e.as_slice()))).collect();
+    let starters = deck.roles.get(ygo_stats::roles::STARTER).cloned().unwrap_or_default();
+    Ok(ygo_stats::card_report(&deck.main, &deck.extra, &starters, &inputs))
+}
+
+/// A logged match with its events, as the per-card statistics read it (the CLI's `match-stats` does the same).
+fn card_match(entry: &MatchEntry, events: &[matchlog::MatchEvent]) -> ygo_stats::CardMatch {
+    use ygo_stats::card_impact::{CardEvent, EventKind, Side};
+    ygo_stats::CardMatch {
+        result: entry.result.chars().next().unwrap_or_else(|| matchlog::match_result(&entry.games)),
+        first: entry.first,
+        opponent: entry.opponent.clone(),
+        played_at: entry.played_at.clone(),
+        opening_hand: entry.opening_hand.clone(),
+        events: events
+            .iter()
+            .map(|e| CardEvent {
+                turn: e.turn,
+                side: match e.side {
+                    matchlog::Side::Me => Side::Me,
+                    matchlog::Side::Opp => Side::Opp,
+                },
+                card: e.card,
+                kind: match e.kind {
+                    matchlog::EventKind::Draw => EventKind::Draw,
+                    matchlog::EventKind::Activate => EventKind::Activate,
+                    matchlog::EventKind::Summon => EventKind::Summon,
+                    matchlog::EventKind::Set => EventKind::Set,
+                },
+                chain_to: e.chain_to,
+            })
+            .collect(),
+    }
+}
+
 /// Matches needed to tell `p1` from `p0`: against a fixed rate, and per version.
 #[tauri::command]
 fn lab_sample_size(p0: f64, p1: f64) -> (u32, u32) {
@@ -3524,6 +3573,8 @@ pub fn run() {
             delete_match,
             export_matches,
             import_matches,
+            match_events,
+            match_card_stats,
             lab_sample_size,
             combo_search,
             combo_continue,

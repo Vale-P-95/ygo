@@ -44,7 +44,9 @@ import type {
   LabOverview,
   Legality,
   MatchEntry,
+  MatchEvent,
   MatchLog,
+  CardReport,
   NamedRecord,
   OptimizeResult,
   Progress,
@@ -69,6 +71,8 @@ import type { CardAnatomy, EffectAnatomy, TextPiece } from "./api";
 import { pAtLeastOne, pBoth, pNone } from "./probability";
 import invokedLinksFixture from "./fixtures/invoked-links.json";
 import anatomyFixture from "./fixtures/anatomy.json";
+// Recorded from the real statistics on the synthetic log of 40 matches (`tests/fixtures/partite/`): made-up card ids.
+import matchStatsFixture from "./fixtures/match-stats.json";
 import { EFFECT_FILTERS } from "./query";
 
 type Api = typeof ApiType;
@@ -3135,6 +3139,10 @@ export const mockApi: Api = {
   },
 
   exportMatches: async (_deckId: number | null, name: string) => `C:\\Users\\valer\\Downloads\\DuelForge\\${name.replace(/\s+/g, "-").toLowerCase()}-matches.csv`,
+
+  // Every deck gets the synthetic log's statistics, every match the events of one of its matches.
+  matchEvents: async (_id: number): Promise<MatchEvent[]> => structuredClone(matchStatsFixture.events as MatchEvent[]),
+  matchCardStats: async (_deckId: number): Promise<CardReport> => structuredClone(matchStatsFixture.report as CardReport),
 
   importMatches: async (deckId: number, text: string) => {
     const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
